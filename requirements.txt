@@ -5,6 +5,7 @@ playwright==1.65.1
 requests==2.34.2
 beautifulsoup4==4.15.0
 jsonschema==4.26.0
+tzdata==2026.6; sys_platform == "win32"
 
 # Xử lý và trực quan hóa dữ liệu
 numpy==2.5.4
@@ -20,4 +21,5 @@ mlxtend==0.25.0
 notebook==7.6.5
 ipykernel==7.4.0
 
-# Cài trình duyệt cho Playwright: python -m playwright install chromium
+# Cài trình duyệt cho Playwright (chỉ cần khi chạy lại crawler):
+# python -m playwright install chromium

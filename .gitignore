@@ -1,0 +1,38 @@
+# Môi trường ảo và cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE, Word và hệ điều hành
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Bí mật và xác thực
+.env
+.env.*
+!.env.example
+*.token
+cookies*.json
+
+# Profile, driver và thư mục debug khi chạy crawler
+.topcv_profile/
+debug_topcv/
+chrome-profile/
+.playwright/
+chromedriver*
+geckodriver*
+
+# Log và file tạm của crawler
+*.log
+*.csv.part
+*.failures.jsonl
+tmp/
+data/tmp/

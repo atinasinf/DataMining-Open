@@ -1,260 +1,196 @@
-# Phân tích dữ liệu tuyển dụng Data/AI tại Việt Nam
+# Thu thập và khai phá dữ liệu tuyển dụng CNTT và Khoa học dữ liệu tại Việt Nam
 
-Đồ án môn **Khai phá dữ liệu (ITEC3417)** — **Trường Đại học Mở TP.HCM**.
+Bài tập lớn học phần Khai phá dữ liệu (`ITEC3417`), Khoa học Cơ bản, Trường Đại học Mở TP. Hồ Chí Minh, thực hiện tháng 11/2026.
 
-Nhóm thu thập tin tuyển dụng Data/AI từ các nền tảng việc làm tại Việt Nam, làm sạch dữ liệu và phân tích yêu cầu về kỹ năng, kinh nghiệm, địa điểm và mức lương. Từ bộ dữ liệu này, nhóm thực hiện phân tích khám phá, gom cụm, khai phá luật kết hợp và xây dựng mô hình phân lớp.
+Dự án thực hiện trọn vẹn quy trình thu thập tin tuyển dụng thực tế từ ba nền tảng việc làm tại Việt Nam (CareerViet, TopCV, VietnamWorks), tiền xử lý dữ liệu và trích xuất 73 kỹ năng thành ma trận nhị phân, phân tích khám phá (EDA), gom cụm K-Means, khai phá luật kết hợp FP-Growth và phân lớp dự báo khoảng lương bằng Decision Tree cùng Random Forest.
 
-Repository đang ở giai đoạn chuẩn bị triển khai. Các nội dung ghi **chờ bổ sung** sẽ được cập nhật khi nhóm thống nhất hoặc có kết quả thực tế. Yêu cầu học thuật được đối chiếu với đề bài môn học (tệp `DeBai.pdf` sẽ được bổ sung riêng).
+Báo cáo hoàn chỉnh nằm tại [reports/Nhom08_BaoCao_BaiTapLon_HoanThien.docx](reports/Nhom08_BaoCao_BaiTapLon_HoanThien.docx).
 
-## Workflow của nhóm
+## Thông tin học phần và nhóm thực hiện
 
-![Workflow phân tích tuyển dụng Data/AI](workflow.png)
+- Giảng viên hướng dẫn: ThS. Huỳnh Tấn Phát
+- Lớp: `DH24DS01`
+- Nhóm thực hiện: Nhóm 08
 
-## 1. Thông tin đề tài
+| STT | Họ và tên | MSSV | Vai trò | Nhiệm vụ phụ trách | Đóng góp |
+| :---: | :--- | :---: | :--- | :--- | :---: |
+| 1 | Nguyễn Minh Khôi | 2451062020 | Nhóm trưởng | Thu thập dữ liệu TopCV, khai phá luật kết hợp FP-Growth (Bước 2.4), xây dựng mô hình phân lớp Decision Tree và Random Forest (Bước 2.5), rà soát báo cáo | 33,34% |
+| 2 | Lê Trung Tín | 2451062039 | Thành viên | Tổ chức dự án, thu thập dữ liệu CareerViet và VietnamWorks, tổng hợp `raw_jobs_data.csv`, làm sạch và chuẩn hóa dữ liệu (Bước 2.1, xuất `clean_data.csv`), hỗ trợ hoàn thiện báo cáo | 33,33% |
+| 3 | Đỗ Thành Trực | 2451062043 | Thành viên | Phân tích khám phá và thống kê mô tả (Bước 2.2), gom cụm K-Means (Bước 2.3), biên soạn báo cáo tổng kết và thiết kế slide thuyết trình | 33,33% |
 
-- **Tên đề tài chính thức:** Chờ nhóm thống nhất.
-- **Phân khúc nghiên cứu:** Tuyển dụng Data/AI tại Việt Nam.
-- **Môn học:** Khai phá dữ liệu — ITEC3417.
-- **Đơn vị:** Trường Đại học Mở TP.HCM.
-
-## 2. Thông tin nhóm
-
-**Tên / số nhóm:** Chờ bổ sung.
-
-| STT | Họ tên | MSSV | Vai trò | Phần việc | % đóng góp |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ xác nhận |
-| 2 | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ xác nhận |
-| 3 | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ bổ sung | Chờ xác nhận |
-
-Tỷ lệ đóng góp được nhóm xác nhận dựa trên công việc thực tế và bằng chứng bàn giao.
-
-## 3. Mục tiêu và câu hỏi nghiên cứu
-
-Đồ án thực hiện quy trình KDD trên dữ liệu tuyển dụng do nhóm tự thu thập. Các phần việc chính gồm:
-
-1. Viết crawler để thu thập tin tuyển dụng và giữ dữ liệu gốc để đối soát.
-2. Chuẩn hóa lương, địa điểm, kinh nghiệm; làm sạch văn bản và trích xuất kỹ năng.
-3. Phân tích mức lương theo cấp bậc, các kỹ năng phổ biến và sự khác biệt giữa các khu vực.
-4. Gom cụm để tìm các nhóm công việc có yêu cầu tương đồng; đánh giá bằng Elbow, Silhouette và giải thích đặc điểm từng cụm.
-5. Khai phá các kỹ năng thường xuất hiện cùng nhau bằng Apriori hoặc FP-Growth; xem xét Support, Confidence, Lift > 1.2, Conviction và loại các luật nhiễu hoặc dư thừa.
-6. Xây dựng mô hình dự đoán lớp lương hoặc cấp bậc sau khi kiểm tra dữ liệu sạch và EDA. So sánh Decision Tree có khảo sát `ccp_alpha` với ít nhất một mô hình khác; đánh giá bằng Confusion Matrix, Precision, Recall, Macro F1 và phân tích lỗi, overfitting.
-
-**Câu hỏi nghiên cứu cụ thể:** Chờ nhóm bổ sung.
-
-## 4. Phạm vi dữ liệu
-
-- **Phân khúc:** Data/AI.
-- **Bộ từ khóa tìm kiếm:** Chờ bổ sung; bao gồm tên vị trí và các kỹ năng cốt lõi trong phân khúc.
-- **Nguồn thu thập:** Chờ chốt sau khi kiểm tra mẫu và điều kiện truy cập.
-- **Quy mô tối thiểu trong kế hoạch thu thập:** 800 tin tuyển dụng; mục tiêu của nhóm là hơn 800 tin hợp lệ, không trùng sau khi ghép nguồn.
-
-Một tin được tìm thấy qua nhiều từ khóa hoặc nhiều lần thu thập không được tính thành nhiều tin. Bộ dữ liệu chỉ phản ánh các nguồn và thời gian nhóm khảo sát; các kết quả phân tích cần nêu rõ giới hạn này.
-
-## 5. Cấu trúc thư mục
-
-Cấu trúc dưới đây là cấu trúc dự kiến của dự án. Các thư mục, tệp và đường dẫn sẽ được bổ sung, đồng bộ trong quá trình triển khai.
-
-> [!IMPORTANT]
-> **Trước mắt, nhóm tập trung xây dựng crawler và thu thập dữ liệu từ TopCV và ITviec.** Vì vậy, cây thư mục hiện chỉ liệt kê mã crawler và thư mục dữ liệu gốc của hai nguồn này.
->
-> **VietnamWorks, CareerViet và Glints sẽ được xem xét triển khai ở giai đoạn sau.** Với mỗi nguồn, nhóm cần kiểm tra điều kiện truy cập, chạy thử crawler và kiểm tra dữ liệu thu được. Khi triển khai thành công, nhóm sẽ cập nhật cây thư mục trong README để bổ sung rõ file crawler trong `src/crawlers/` và thư mục dữ liệu tương ứng trong `data/raw/` (ví dụ `vietnamworks.py` và `data/raw/vietnamworks/`). Dữ liệu từ nguồn mới phải theo cùng schema raw và được kiểm tra trùng lặp khi ghép với các nguồn đã có.
+## Cấu trúc thư mục
 
 ```text
 DataMining-Open/
-├── README.md                      # Giới thiệu, cài đặt, cách chạy, trỏ tới docs/PLAN.md
-├── AGENTS.md                      # Luật cho Codex (không bịa, phạm vi, quy ước)
-├── requirements.txt               # Python 3.13, ghim ==
+├── README.md
+├── requirements.txt
 ├── .gitignore
-│
-├── docs/
-│   ├── DeBai.pdf
-│   ├── PLAN.md                    # Nguồn duy nhất cho schema raw/clean, quyết định xử lý
-│   └── WORKFLOW.md                # Thứ tự, bàn giao, bảng phân công + mốc thời gian
-│
-├── configs/                       # Mọi thứ do người viết tay, code chỉ đọc
-│   ├── keywords.json              # Từ khóa vị trí + kỹ năng dùng chung cho crawler
-│   └── skill_dictionary.csv       # skill, nhóm, các cách viết
-│
-├── src/
-│   ├── __init__.py
-│   ├── crawlers/
-│   │   ├── __init__.py
-│   │   ├── base.py                # delay ngẫu nhiên, Timestamp, ghi CSV đúng schema raw
-│   │   ├── topcv.py
-│   │   ├── itviec.py
-│   │   ├── run_crawl.py           # Điểm vào: một lệnh chạy cả crawler
-│   │   └── merge_raw.py           # Gộp file từng lần cào thành raw_data.csv
-│   └── preprocessing/
-│       ├── __init__.py
-│       ├── salary.py
-│       ├── location.py
-│       ├── experience.py          # Exp_Years, Exp_Group, Level
-│       ├── text.py
-│       ├── skills.py
-│       ├── duplicates.py
-│       └── build_clean_data.py    # Điểm vào: raw_data.csv → clean_data.csv
-│
+├── config.py                                  # Cấu hình đường dẫn, mã hóa utf-8-sig và tỷ giá USD cố định
+├── Giai Đoạn 1/
+│   ├── Careerviet/
+│   │   ├── base_tin.py                        # Lớp nền BaseCrawler dùng Playwright
+│   │   └── careerviet(01).py                  # Crawler trang careerviet.vn (HTML + JSON-LD)
+│   ├── Topcv/
+│   │   ├── base_scraper.py                    # Chuẩn hóa URL, tạo job_id, kiểm tra schema và ghi CSV
+│   │   ├── schema.json                        # Lược đồ JSON Schema cho bản ghi thô
+│   │   └── scrape_topcv.py                    # Crawler trang topcv.vn (hỗ trợ checkpoint và --resume)
+│   ├── Vietnamwork/
+│   │   ├── base_tin.py                        # Lớp nền BaseCrawler dùng Playwright
+│   │   └── vietnamworks.py                    # Crawler API tìm kiếm và chi tiết vietnamworks.com
+│   └── data/
+│       └── raw_jobs_data.csv                  # 1.473 tin thô (17 cột) gộp từ 3 nguồn
+├── Giai Đoạn 2/
+│   └── Nhom08_MiningPipeline.ipynb            # Notebook tích hợp toàn bộ Bước 2.1 đến 2.5
 ├── data/
-│   ├── raw/
-│   │   ├── topcv/                 # topcv_20261113T0930.csv (mỗi lần cào một file)
-│   │   ├── itviec/
-│   │   └── raw_data.csv           # Bản gộp để nộp
-│   └── processed/
-│       └── clean_data.csv
-│
-├── notebooks/
-│   └── NhomXX_MiningPipeline.ipynb  # EDA, gom cụm, luật kết hợp, phân lớp nằm hết trong này
-│
-├── tests/
-│   ├── fixtures/                  # Vài chuỗi lương/kinh nghiệm/JD mẫu thật
-│   ├── test_salary.py
-│   ├── test_experience.py
-│   ├── test_skills.py
-│   └── test_duplicates.py
-│
-├── reports/
+│   ├── reference/
+│   │   └── skill_dictionary.csv               # Từ điển 73 kỹ năng thuộc 7 nhóm kèm Regex
+│   └── clean/
+│       └── clean_data.csv                     # 1.162 tin sạch (93 cột) sau Bước 2.1
+├── outputs/
 │   ├── figures/
-│   └── NhomXX_BaoCao_BaiTapLon.pdf
-├── slides/
-│   └── NhomXX_Slide_BaoCao.pdf
-└── TH-01/                         # Bài thực hành cũ, giữ nguyên, không đụng
+│   │   └── .gitkeep
+│   └── tables/
+│       ├── cleaning_audit_log.csv             # Nhật ký biến động số dòng qua từng bước làm sạch
+│       ├── duplicate_candidates_review.csv    # Đối soát 38 cặp trùng (title, company)
+│       ├── offdomain_review_sample.csv        # Danh sách 198 tin lạc ngành bị loại
+│       ├── salary_regex_audit.csv             # Mẫu đối soát chuẩn hóa Regex mức lương đa sàn
+│       ├── salary_unparsed_review.csv         # 2 bản ghi lương giữ chỗ ($ 1-1 /tháng)
+│       ├── step21_regression.csv              # 68 ca kiểm thử hồi quy Bước 2.1 (68/68 PASS)
+│       └── step21_summary.csv                 # Tóm tắt chỉ số đầu ra Bước 2.1
+└── reports/
+    └── Nhom08_BaoCao_BaiTapLon_HoanThien.docx # Báo cáo bài tập lớn hoàn chỉnh
 ```
 
-## 6. Schema dữ liệu thô (`data/raw/`)
+## Phạm vi dữ liệu và quy trình xử lý
 
-| Tên cột | Kiểu dữ liệu | Bắt buộc | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `job_id` | string | Có | Mã ổn định của tin trong nguồn; crawl lại cùng tin vẫn dùng cùng mã |
-| `site` | string | Có | Tên trang nguồn tuyển dụng |
-| `URL_Goc` | string | Có | Đường dẫn gốc của tin tuyển dụng (dùng để đối soát) |
-| `Timestamp` | datetime / string | Có | Thời điểm thu thập, có múi giờ (ví dụ ISO 8601 với `+07:00`) |
-| `title` | string | Có | Tiêu đề công việc |
-| `company` | string | Có | Tên công ty tuyển dụng |
-| `location` | string | Có | Địa điểm làm việc (thô) |
-| `salary_raw` | string | Có | Mức lương nguyên bản |
-| `experience_raw` | string | Có | Yêu cầu kinh nghiệm nguyên bản |
-| `description` | string | Có | Mô tả công việc |
-| `requirements` | string | Có | Yêu cầu ứng viên |
-| `benefits` | string | Có | Phúc lợi |
-| `skills_raw` | string | Tuỳ chọn | Danh sách kỹ năng thô (nếu trang có thẻ riêng) |
-| `work_model_raw` | string | Tuỳ chọn | Hình thức làm việc thô (Onsite / Hybrid / Remote) |
-| `employment_type_raw` | string | Tuỳ chọn | Loại hình hợp đồng (Full-time / Part-time / Intern...) |
-| `posted_at_raw` | string | Tuỳ chọn | Ngày đăng tin nguyên bản |
-| `keyword_search` | string / danh sách | Tuỳ chọn | Từ khóa đã dùng để tìm thấy tin; một tin có thể ứng với nhiều từ khóa |
+Tập dữ liệu thô được thu thập từ `2026-11-18T22:30:05+07:00` đến `2026-11-19T23:14:56+07:00` bằng 10 từ khóa chung trên cả ba sàn: 5 tên vị trí (`Business Analyst`, `AI Engineer`, `Data Analyst`, `Data Engineer`, `Data Scientist`) và 5 kỹ năng (`SQL`, `Python`, `Power BI`, `Tableau`, `Machine Learning`). Riêng VietnamWorks áp dụng thêm bộ lọc ngành CNTT (`parentId: 5`).
 
-- Bắt buộc có các cột đánh dấu `Có`; giá trị nội dung có thể để thiếu khi nguồn không công bố. Không tự điền giá trị không có trong nguồn.
-- Nếu nguồn gộp mô tả, yêu cầu và phúc lợi, giữ nguyên khối văn bản gốc; không tự tạo nội dung cho các phần không tách được. Lưu dữ liệu thô riêng theo từng lần thu thập.
-- Các lần tìm thấy cùng một tin không được tính thành nhiều tin. Quy tắc xác định tin hợp lệ và trùng lặp sẽ được nhóm thống nhất sau khi kiểm tra mẫu nguồn.
+| Bước xử lý | Số dòng vào | Loại bỏ | Còn lại | Tỷ lệ giữ lại | Chi tiết |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| 0. Dữ liệu thô (`raw_jobs_data.csv`) | 1.473 | 0 | 1.473 | 100,00% | CareerViet 755, TopCV 414, VietnamWorks 304 (17 cột) |
+| 1. Loại lỗi tìm kiếm TopCV (`Tableau`) | 1.473 | 91 | 1.382 | 93,82% | 0/91 tin chứa từ khóa `Tableau` hoặc thuộc 5 vị trí mục tiêu |
+| 2. Lọc tin lạc ngành | 1.382 | 198 | 1.184 | 80,38% | Loại tin bán hàng trực tiếp, ngoài ngành và thiếu kỹ năng chuyên môn |
+| 3A. Khử trùng khóa kỹ thuật | 1.184 | 0 | 1.184 | 80,38% | Kiểm tra `job_id` và `URL_Goc` |
+| 3B. Gộp trùng đa nguồn theo `(title, company)` | 1.184 | 22 | 1.162 | 78,89% | Đầu ra sạch: CareerViet 573, TopCV 310, VietnamWorks 279 |
 
-## 7. Schema dữ liệu sạch (`data/clean/`) — Dự kiến
+Tệp `data/clean/clean_data.csv` gồm 1.162 dòng và 93 cột: 19 cột truy vết và chuẩn hóa (`job_id`, `site`, `URL_Goc`, `Timestamp`, `title`, `company`, `salary_raw`, `Luong_Min`, `Luong_Max`, `Luong_Mid`, `salary_status`, `Salary_Bracket`, `Location_Std`, `experience_raw`, `Exp_Min_Years`, `Exp_Group`, `Level`, `text_clean`, `skills_list`), 1 cột tổng số kỹ năng (`skill_count`) và 73 cột nhị phân `skill_*` thuộc 7 nhóm (`lang` 8, `framework` 10, `tool` 12, `cloud` 9, `db` 10, `domain` 16, `soft` 8).
 
-Mỗi dòng trong bộ sạch cuối đại diện cho một tin hợp lệ, không trùng. Giữ các cột gốc cần đối soát cùng các cột chuẩn hóa sau:
+Mọi mức lương USD quy đổi về triệu VNĐ/tháng theo tỷ giá cố định trong `config.py` là `1 USD = 25.646 VNĐ` (tỷ giá trung tâm Ngân hàng Nhà nước Việt Nam ngày 19/11/2026). Chỉ các bản ghi có đủ hai cận lương (`salary_status == "range"`) mới tính `Luong_Mid` và phân nhóm `Salary_Bracket` (`Duoi_15M`, `15M_30M`, `Tren_30M`). Các bản ghi thỏa thuận hoặc một cận giữ giá trị khuyết (`NaN`).
 
-| Nhóm trường | Tên cột | Mô tả |
-| :--- | :--- | :--- |
-| **Truy vết** | `job_id`, `site`, `URL_Goc`, `Timestamp` | Nhận diện tin, nguồn và lần thu thập; liên kết về dữ liệu thô bằng `job_id` |
-| **Thông tin cơ bản** | `title`, `company` | Tiêu đề và tên công ty để đọc và giải thích kết quả |
-| **Lương** | `salary_raw` | Lương nguyên bản để đối soát |
-| **Lương** | `Luong_Min`, `Luong_Max` | Hai cận lương đã chuẩn hóa về cùng đơn vị và kỳ trả; cận không xác định để thiếu |
-| **Lương** | `salary_status` | Trạng thái: có số / thỏa thuận / thiếu / chưa xử lý được |
-| **Lương** | `salary_basis` | Gross / Net / không rõ |
-| **Địa điểm** | `Location_Std` | Tỉnh/thành làm việc chuẩn hóa; quy tắc biểu diễn và đếm tin nhiều địa điểm do nhóm thống nhất |
-| **Kinh nghiệm** | `experience_raw`, `Exp_Group` | Yêu cầu gốc và nhóm kinh nghiệm theo quy tắc được ghi rõ |
-| **Cấp bậc** | `Level` | Intern, Fresher, Junior, Middle, Senior, Lead hoặc không xác định; chỉ gán khi có căn cứ |
-| **Văn bản** | `requirements_clean` | Phần yêu cầu đã làm sạch để trích xuất kỹ năng |
-| **Văn bản** | `description_clean` | Tùy chọn: mô tả đã làm sạch khi có nội dung cần phân tích |
-| **Kỹ năng** | `skill_<nhóm>_<tên>` | Mã hóa one-hot theo `skill_dictionary.csv`; `<nhóm>` gồm `lang`, `framework`, `cloud`, `db`, `soft` |
+## Cài đặt môi trường
 
-- Quy định và ghi lại đơn vị, kỳ trả lương sau chuẩn hóa; khi quy đổi ngoại tệ, lưu nguồn và ngày tỷ giá cùng cách xử lý. Không gán lương thiếu hoặc thỏa thuận bằng 0. Không tự đặt cận còn thiếu cho khoảng một đầu.
-- Chỉ tính `Luong_Mid` khi có đủ hai cận đáng tin cậy. `Salary_Bracket` có thể tạo sau EDA nếu chọn dự đoán lớp lương; ghi rõ quy tắc tạo nhãn và loại thông tin làm lộ nhãn khỏi đầu vào.
-- Quy định nguồn văn bản và cách trích kỹ năng; không suy ra kỹ năng bắt buộc chỉ từ nội dung quảng cáo công ty. Giá trị 0 nghĩa là không tìm thấy theo phương pháp trích xuất, không khẳng định kỹ năng không được yêu cầu; phân biệt trường hợp thiếu nội dung để trích xuất.
-- Ghép kết quả xử lý bằng `job_id`, kiểm tra quan hệ một-một. Theo dõi số tin và lý do loại qua từng bước; cờ trùng lặp có thể dùng trong dữ liệu trung gian trước khi tạo bộ sạch cuối.
+Dự án chạy trên Python 3.13. Từ thư mục gốc `DataMining-Open/`, tạo môi trường ảo và cài thư viện từ `requirements.txt`.
 
-## 8. Môi trường phát triển
-
-Dự án sử dụng **Python 3.13** và **Git**. Mỗi thành viên dùng môi trường ảo `.venv` cho dự án. Nếu crawler sử dụng Selenium với Chrome, máy cần cài Google Chrome.
-
-Các thư viện trực tiếp và phiên bản đã kiểm tra được ghim trong `requirement.txt`. Cài các phiên bản trong tệp bằng các lệnh bên dưới.
-
-Chạy các lệnh từ thư mục gốc của repository.
-
-**Windows — PowerShell hoặc Command Prompt:**
+Windows (PowerShell):
 
 ```powershell
-py -3.13 --version
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m pip install -r requirement.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Nếu `.venv` đã được tạo bằng phiên bản Python khác, hãy tạo lại môi trường bằng Python 3.13 trước khi cài thư viện.
-
-**macOS / Linux:**
+macOS hoặc Linux:
 
 ```bash
-python3.13 --version
 python3.13 -m venv .venv
-.venv/bin/python --version
-.venv/bin/python -m pip install -r requirement.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-Các lệnh trên gọi trực tiếp Python trong môi trường ảo. Khi chạy mã dự án hoặc mở notebook, sử dụng đúng môi trường này để tránh lệch thư viện giữa các thành viên.
+Nếu cần chạy lại các trình thu thập dữ liệu bằng Playwright, cài thêm trình duyệt Chromium:
 
-## 9. Cách chạy lại crawler
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
+```
 
-**Lệnh chạy, tham số và vị trí tệp đầu ra:** Chờ bổ sung sau khi có crawler. Hiện repository chưa có mã crawler để chạy.
+Kiểm tra cấu hình đường dẫn và tệp dữ liệu sau khi cài đặt:
 
-Khi triển khai thu thập dữ liệu, nhóm tuân thủ các nguyên tắc sau:
+```powershell
+.\.venv\Scripts\python.exe config.py
+```
 
-- Tự viết crawler, không dùng dịch vụ cào dữ liệu trả phí.
-- Kiểm tra `robots.txt` và điều kiện sử dụng của nguồn trước khi thu thập.
-- Đặt khoảng chờ ngẫu nhiên giữa các lần gửi yêu cầu; giới hạn số lần thử lại và ghi nhận lỗi.
-- Kiểm tra phân trang và cách tải nội dung trước khi thu thập số lượng lớn. Nếu bị chặn hoặc yêu cầu đăng nhập, ghi nhận và chọn cách tiếp cận được cho phép.
-- Giữ nội dung gốc, URL và thời điểm thu thập. Không ghi dữ liệu làm sạch đè lên dữ liệu thô.
+## Cách chạy mã nguồn
 
-Nhóm chuẩn bị một lần chạy thử lấy vài trang thật để kiểm tra crawler và phục vụ demo.
+### Chạy notebook khai phá dữ liệu (Bước 2.1 đến 2.5)
 
-## 10. Cách chạy notebook
+Mở `Giai Đoạn 2/Nhom08_MiningPipeline.ipynb` bằng Jupyter Notebook với kernel `.venv` và chọn **Restart & Run All**:
 
-**Tên notebook tích hợp và thứ tự chạy cụ thể:** Chờ bổ sung. Hiện repository chưa có notebook để chạy.
+```powershell
+.\.venv\Scripts\jupyter.exe notebook "Giai Đoạn 2/Nhom08_MiningPipeline.ipynb"
+```
 
-Sau khi notebook được bổ sung, mở thư mục `notebooks/`, chọn kernel thuộc `.venv` và chạy theo thứ tự đánh số. Các notebook cần chạy được từ đầu đến cuối bằng **Restart & Run All** trên một kernel mới.
+Notebook cũng chạy trực tiếp trên Google Colab. Cell đầu tiên tự kiểm tra `config.py`; nếu chưa có trong môi trường Colab, mã lệnh tự động clone repository `https://github.com/atinasinf/DataMining-Open.git` về `/content/DataMining-Open` để nạp cấu hình và dữ liệu.
 
-Notebook trình bày quy trình từ dữ liệu đã lưu đến EDA, gom cụm, luật kết hợp và phân lớp. Các bước có ngẫu nhiên phải cố định `random_state`. Mỗi kết quả cần nêu tập dữ liệu được dùng, số mẫu và cách xử lý giá trị thiếu.
+### Chạy lại crawler (Giai đoạn 1)
 
-## 11. Quy ước làm việc nhóm
+Chạy TopCV từ thư mục gốc `DataMining-Open/`:
 
-- Nhánh chính là `main`. Mỗi phần việc được thực hiện trên một nhánh riêng, ví dụ `feat/<tên>-<việc>`, rồi mở Pull Request để review trước khi merge.
-- Dùng tiền tố commit rõ nghĩa như `feat:`, `fix:`, `docs:` hoặc `chore:` và mô tả ngắn việc đã thay đổi.
-- Đặt tên sản phẩm nộp theo chuẩn `NhomXX_...` trong đề bài.
-- **Người giữ notebook tích hợp:** Chờ nhóm xác nhận.
-- Mỗi thành viên cấu hình `git config user.name` và `git config user.email` đúng thông tin của mình.
-- Không đưa `.venv`, cache, token, cookie hoặc tệp `.env` lên repository. Dữ liệu cần được rà soát trước khi commit.
+```powershell
+# Chạy thử nhanh 10 tin trên trang đầu
+.\.venv\Scripts\python.exe "Giai Đoạn 1/Topcv/scrape_topcv.py" --pages 1 --max-jobs 10
 
-## 12. Trung thực học thuật và kiểm tra dữ liệu
+# Chạy đầy đủ và tiếp tục khi bị ngắt
+.\.venv\Scripts\python.exe "Giai Đoạn 1/Topcv/scrape_topcv.py" --pages 40 --out raw_topcv.csv
+.\.venv\Scripts\python.exe "Giai Đoạn 1/Topcv/scrape_topcv.py" --resume
+```
 
-Mọi thành viên cần hiểu và giải thích được toàn bộ quy trình, mã nguồn và kết quả nhóm nộp. Không tạo tin tuyển dụng, URL, thời điểm thu thập, nhãn hoặc kết quả không có căn cứ. Giữ `URL_Goc` và `Timestamp` để có thể kiểm tra lại dữ liệu với nguồn.
+Crawler CareerViet và VietnamWorks dùng import tương đối từ `base_tin.py` và mặc định xuất CSV về `data/raw/` tại thư mục gốc. Chuyển vào thư mục `Giai Đoạn 1` trước khi gọi bằng cờ `-m`:
 
-Khi xây dựng mô hình, tránh rò rỉ dữ liệu theo các nguyên tắc sau:
+```powershell
+cd "Giai Đoạn 1"
+..\.venv\Scripts\python.exe -m "Careerviet.careerviet(01)" --max-jobs 20 --headed
+..\.venv\Scripts\python.exe -m Vietnamwork.vietnamworks --max-jobs 20 --headed
+```
 
-- Ghi rõ cách tạo nhãn. Không dùng các cột lương để dự đoán lớp lương; không dùng đầu vào chứa trực tiếp cấp bậc khi dự đoán cấp bậc. Tiêu đề hoặc kinh nghiệm cũng cần được xem xét nếu chúng là nguồn tạo nhãn.
-- Tách tập test trước khi học các phép biến đổi hoặc chọn tham số. Bộ điền thiếu, encoder, scaler và từ vựng học từ dữ liệu chỉ được fit trên train hoặc các phần train trong cross-validation.
-- Loại trùng trước khi chia tập hoặc giữ các tin trùng, đăng lại ở cùng một phía để tránh đánh giá quá lạc quan.
-- Phân biệt các bước đã viết với các bước đã chạy và kiểm tra thành công.
+Bỏ `--max-jobs 20` để chạy đủ toàn bộ 10 từ khóa mặc định. Các crawler ghi log lỗi chi tiết (nếu có) ra tệp `.failures.jsonl` cùng thư mục đầu ra.
 
-## 13. Các hạng mục bàn giao
+## Tóm tắt kết quả khai phá
 
-Tiến độ và bằng chứng đóng góp được cập nhật trong workbook phân công của nhóm. README liệt kê các đầu ra cần có:
+### Phân tích khám phá (Bước 2.2)
 
-- Mã crawler, `requirement.txt` và hướng dẫn chạy lại, kèm phần demo thu thập một mẫu nhỏ.
-- Dữ liệu thô và dữ liệu sạch, cùng thống kê số tin qua các bước xử lý.
-- Notebook tích hợp có EDA, gom cụm, luật kết hợp và phân lớp; chạy được từ đầu đến cuối.
-- Báo cáo PDF trình bày phương pháp, kết quả, hạn chế và phân công đóng góp.
-- Slide thuyết trình và phần chuẩn bị demo, giải thích mã nguồn khi bảo vệ.
+Trong 1.162 tin sạch, có 806 tin lương thỏa thuận (69,36%), 302 tin đủ hai cận lương (25,99%), 48 tin một cận (4,13%) và 6 tin thiếu (0,52%). Trên 302 tin có `Luong_Mid`, mức lương trung vị là 22,50 triệu VNĐ/tháng (trung bình 24,60 triệu, IQR 12,50 triệu). Trung vị tăng theo cấp bậc: Intern 3,00 triệu (n = 13), Fresher 14,75 triệu (n = 22), Junior 20,00 triệu (n = 119), Middle 25,00 triệu (n = 64), Senior 29,25 triệu (n = 32) và Lead/Manager 30,00 triệu (n = 46).
 
-Tên tệp nộp cụ thể sẽ được cập nhật sau khi có số nhóm.
+Theo địa điểm, Hà Nội chiếm 635 tin (54,65%, trung vị 25,00 triệu trên 185 tin có lương), TP.HCM chiếm 365 tin (31,41%, trung vị 22,50 triệu trên 78 tin) và Đà Nẵng có 13 tin (1,12%, 2 tin có lương). Hai kỹ năng đứng đầu toàn tập thuộc nhóm kỹ năng mềm là Tiếng Anh (43,29%) và Giao tiếp (41,48%). Riêng trong 6 nhóm chuyên môn, nhóm dẫn đầu gồm SQL (39,33%), Artificial Intelligence (36,40%), Python (29,17%), Power BI (27,54%), Excel (25,73%) và Testing/UAT (25,65%).
 
-## 14. Hạn chế đã biết
+### Gom cụm K-Means (Bước 2.3)
 
-Chờ bổ sung sau khi khảo sát nguồn và có dữ liệu thực tế. Nhóm sẽ ghi rõ mức độ thiếu dữ liệu, giới hạn thu thập và ảnh hưởng của các quyết định xử lý đến kết quả phân tích.
+Thuật toán K-Means chạy trên 73 cột kỹ năng nhị phân (`random_state=42`, `n_init=20`) với `K = 4` (WCSS 6.071,61; Silhouette 0,0549). Silhouette ở mức thấp do các kỹ năng nền như SQL, Tiếng Anh, Giao tiếp và AI xuất hiện đan xen ở nhiều vị trí.
+
+| Cụm | Nhãn mô tả | Số tin (%) | Kỹ năng TB/tin | Trung vị lương (n có lương) | Kỹ năng chiếm tỷ lệ cao |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 0 | Phân tích dữ liệu & BI | 310 (26,68%) | 8,04 | 20,51 triệu (n = 64) | Power BI (86,5%), Excel (74,8%), SQL (52,9%) |
+| 1 | Nghiệp vụ & phân tích tổng hợp | 277 (23,84%) | 8,00 | 24,25 triệu (n = 56) | Giao tiếp (91,7%), Tiếng Anh (74,7%), SQL (45,5%) |
+| 2 | AI, kiểm thử & BA mô tả ngắn | 389 (33,48%) | 4,17 | 24,00 triệu (n = 135) | AI (36,8%), Testing/UAT (36,2%), BA Docs (22,6%) |
+| 3 | Kỹ thuật AI/ML & hệ thống | 186 (16,01%) | 13,72 | 28,21 triệu (n = 47) | Python (74,2%), AI (69,9%), API (57,5%), ML (54,3%) |
+
+### Luật kết hợp FP-Growth (Bước 2.4)
+
+Với ngưỡng `min_support = 0,03` (tối thiểu 35 JD) và `max_len = 4`, FP-Growth tìm ra 782 tập phổ biến, sinh 2.509 luật (Confidence >= 0,20) và giữ 1.148 luật đạt Confidence >= 0,40 cùng Lift > 1,20 (trong đó 1.026 luật có hệ quả đơn).
+
+| Nhóm công nghệ | Luật tiêu biểu | Số JD | Support | Confidence | Lift |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Cloud / Container | `{Azure, GCP} -> {AWS}` | 36 | 0,0310 | 0,9730 | 12,70 |
+| Cloud / Container | `{Kubernetes} -> {Docker}` | 37 | 0,0318 | 0,7400 | 11,78 |
+| Data Engineering | `{Data Lake / Lakehouse} -> {Data Warehouse}` | 41 | 0,0353 | 0,7321 | 7,66 |
+| AI / ML / GenAI | `{API, AI, Python} -> {LLM / GenAI / RAG}` | 46 | 0,0396 | 0,7419 | 5,04 |
+| BA & BI | `{BPMN / UML} -> {BA Documentation}` | 36 | 0,0310 | 0,8182 | 5,14 |
+| BA & BI | `{Excel, Power Query / Platform} -> {Power BI}` | 53 | 0,0456 | 0,8548 | 3,10 |
+
+Kiểm tra bẫy độ tin cậy ở ngưỡng Confidence >= 0,65 và Lift <= 1,0 trả về 0 luật vì kỹ năng phổ biến nhất (Tiếng Anh) có Support 0,4329. Khi hạ xuống Confidence >= 0,40 và Lift <= 1,0 xuất hiện 16 luật nhiễu có vế phải là Tiếng Anh hoặc Giao tiếp, chẳng hạn `{Power BI, SQL} -> {Tiếng Anh}` (Confidence 0,4267; Lift 0,9857).
+
+### Phân lớp khoảng lương (Bước 2.5)
+
+Bài toán phân lớp dự đoán 3 nhãn `Duoi_15M` (47 tin), `15M_30M` (189 tin) và `Tren_30M` (66 tin) trên 302 mẫu công khai đủ khoảng lương, chia 80/20 phân tầng thành 241 mẫu Train và 61 mẫu Test (`random_state=42`). Đầu vào gồm 76 đặc trưng (73 cột kỹ năng, `Exp_Min_Years`, `Exp_Group`, `Location_Std`), loại bỏ toàn bộ cột dẫn xuất từ lương và `skill_count`; bước điền khuyết trung vị và mã hóa One-Hot nằm trong `Pipeline` để tránh rò rỉ dữ liệu.
+
+| Mô hình | Cấu hình chính | Macro F1 (5-Fold CV) | Accuracy (Test, n = 61) | Macro F1 (Test, n = 61) | F1 lớp `Tren_30M` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Decision Tree (không cắt tỉa) | `min_samples_leaf=1`, `ccp_alpha=0` | - | - | 0,543 | - |
+| Decision Tree (cắt tỉa) | `min_samples_leaf=3`, `ccp_alpha=0,000268` | 0,555 | 0,623 | 0,561 | 0,429 |
+| Random Forest | 300 cây, `max_depth=None`, `min_samples_leaf=2` | 0,597 | 0,656 | 0,578 | 0,333 |
+
+Số năm kinh nghiệm (`Exp_Min_Years`) là biến phân tách mạnh nhất ở cả hai mô hình. Các trường hợp dự đoán lệch hai bậc (4 ca ở Decision Tree, 3 ca ở Random Forest) chủ yếu xuất phát từ tin BA yêu cầu tiếng Nhật (chưa nằm trong từ điển 73 kỹ năng), tin có khoảng lương gốc quá rộng (15 đến 50 triệu) hoặc tin khuyết số năm kinh nghiệm được điền bằng trung vị tập Train.
+
+## Giới hạn của tập dữ liệu
+
+- Toàn bộ 1.473 tin thô thu thập trong hai ngày 18 và 19/11/2026 nên không phản ánh biến động tuyển dụng theo mùa vụ cả năm và nghiêng về thị trường Hà Nội (54,65%).
+- Tỷ lệ tin để lương thỏa thuận đạt 69,36% và hầu hết tin không ghi rõ lương Gross hay Net, khiến tập phân lớp chỉ còn 302 mẫu (61 mẫu kiểm tra).
+- Ma trận 73 kỹ năng nhị phân dựa trên bộ từ khóa cố định, chưa đo mức độ thành thạo yêu cầu, chưa tách yêu cầu bắt buộc với ưu tiên và chưa phủ các ngoại ngữ khác ngoài tiếng Anh.
+- Khu vực Đà Nẵng chỉ có 13 tin sạch và 2 tin công khai khoảng lương, chưa đủ cỡ mẫu để kết luận về mặt bằng lương miền Trung.
